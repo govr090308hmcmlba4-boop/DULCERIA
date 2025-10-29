@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cecy Dulcería 🍬 | Dulces Online</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+    /* Colores y tipografía */
+    :root {
+        --rosa: #ff7eb9;
+        --naranja: #ffb347;
+        --amarillo: #fff176;
+        --blanco: #ffffff;
+        --gris: #f8f8f8;
+        --sombra: rgba(0,0,0,0.1);
+    }
+
+    body {
+        margin: 0;
+        font-family: 'Montserrat', sans-serif;
+        background-color: var(--gris);
+        color: #333;
+    }
+
+    header {
+        background-color: var(--rosa);
+        color: var(--blanco);
+        text-align: center;
+        padding: 40px 20px;
+        border-bottom-left-radius: 25px;
+        border-bottom-right-radius: 25px;
+        box-shadow: 0 4px 10px var(--sombra);
+    }
+
+    header h1 {
+        margin: 0;
+        font-size: 3rem;
+    }
+
+    header p {
+        font-size: 1.2rem;
+        margin-top: 10px;
+    }
+
+    nav {
+        display: flex;
+        justify-content: center;
+        gap: 25px;
+        margin: 20px 0;
+    }
+
+    nav a, nav button {
+        text-decoration: none;
+        color: #333;
+        font-weight: 600;
+        border: none;
+        background: none;
+        cursor: pointer;
+        padding: 8px 15px;
+        border-radius: 8px;
+        transition: 0.3s;
+    }
+
+    nav a:hover, nav button:hover {
+        background-color: var(--naranja);
+        color: var(--blanco);
+    }
+
+    section {
+        display: none;
+        padding: 40px 20px;
+        max-width: 1200px;
+        margin: auto;
+    }
+
+    #inicio { display: block; text-align: center; }
+
+    h2 {
+        text-align: center;
+        color: #333;
+    }
+
+    /* Productos estilo minimalista */
+    .productos {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 25px;
+        margin-top: 25px;
+    }
+
+    .producto {
+        background-color: var(--blanco);
+        border-radius: 15px;
+        padding: 20px;
+        text-align: center;
+        box-shadow: 0 6px 15px var(--sombra);
+        transition: 0.3s;
+    }
+
+    .producto:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px var(--sombra);
+    }
+
+    .producto img {
+        width: 100%;
+        border-radius: 12px;
+    }
+
+    button {
+        background-color: var(--naranja);
+        color: #fff;
+        border: none;
+        padding: 10px 18px;
+        border-radius: 6px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+    button:hover {
+        background-color: var(--rosa);
+    }
+
+    form {
+        background-color: var(--blanco);
+        padding: 25px;
+        border-radius: 15px;
+        box-shadow: 0 6px 15px var(--sombra);
+        max-width: 400px;
+        margin: 30px auto;
+    }
+
+    input, select {
+        width: 100%;
+        padding: 10px;
+        margin: 10px 0;
+        border-radius: 8px;
+        border: 1px solid #ccc;
+        outline: none;
+    }
+
+    footer {
+        text-align: center;
+        padding: 20px;
+        background-color: var(--amarillo);
+        color: #333;
+        margin-top: 40px;
+        border-top-left-radius: 25px;
+        border-top-right-radius: 25px;
+    }
+
+    #cerrarSesion {
+        display: none;
+        background: var(--rosa);
+        color: white;
+    }
+
+    ul { list-style: none; padding: 0; }
+</style>
+</head>
+<body>
+
+<header>
+    <h1>Cecy Dulcería 🍬</h1>
+    <p>¡Los dulces más deliciosos y frescos en un solo lugar!</p>
+</header>
+
+<nav>
+    <a href="#" onclick="mostrar('inicio')">Inicio</a>
+    <a href="#" onclick="mostrar('catalogo')">Productos</a>
+    <a href="#" onclick="mostrar('carrito')">Carrito</a>
+    <a href="#" onclick="mostrar('adminPanel')" id="linkAdmin" style="display:none;">Admin</a>
+    <a href="#" onclick="mostrar('login')" id="linkLogin">Iniciar Sesión</a>
+    <button id="cerrarSesion" onclick="logout()">Cerrar Sesión</button>
+</nav>
+
+<section id="inicio">
+    <h2>Bienvenido a Cecy Dulcería</h2>
+    <p>Explora nuestra selección de chocolates, gomitas, paletas y más. ¡Compra y disfruta de la dulzura!</p>
+</section>
+
+<section id="catalogo">
+    <h2>Nuestros Productos</h2>
+    <div class="productos" id="listaProductos"></div>
+</section>
+
+<section id="carrito">
+    <h2>Tu Carrito</h2>
+    <ul id="listaCarrito"></ul>
+    <h3>Total: $<span id="total">0</span> MXN</h3>
+    <h3>Pago</h3>
+    <form onsubmit="pagar(event)">
+        <input type="text" placeholder="Nombre en la tarjeta" required>
+        <input type="text" placeholder="Número de tarjeta" maxlength="16" required>
+        <input type="month" required>
+        <input type="text" placeholder="CVV" maxlength="3" required>
+        <button type="submit">Procesar pago</button>
+    </form>
+</section>
+
+<section id="login">
+    <h2>Acceso</h2>
+    <form onsubmit="login(event)">
+        <input type="text" id="usuario" placeholder="Usuario" required>
+        <input type="password" id="clave" placeholder="Contraseña" required>
+        <select id="rol">
+            <option value="usuario">Usuario</option>
+            <option value="admin">Administrador</option>
+        </select>
+        <button type="submit">Entrar</button>
+    </form>
+</section>
+
+<section id="adminPanel">
+    <h2>Panel de Administración</h2>
+    <form onsubmit="agregarProducto(event)">
+        <input type="text" id="nombreProd" placeholder="Nombre del producto" required>
+        <input type="number" id="precioProd" placeholder="Precio (MXN)" required>
+        <input type="text" id="imgProd" placeholder="URL de imagen" required>
+        <button type="submit">Agregar producto</button>
+    </form>
+    <h3>Lista de productos:</h3>
+    <ul id="listaAdmin"></ul>
+</section>
+
+<footer>
+    <p>© 2025 Cecy Dulcería | La dulcería más dulce y moderna 🍭</p>
+</footer>
+
+<script>
+let carrito = [];
+let usuarioLogeado = null;
+let productos = [
+    {nombre: "Chocolates", precio: 25, img: "https://cdn-icons-png.flaticon.com/512/3532/3532612.png"},
+    {nombre: "Gomitas", precio: 15, img: "https://cdn-icons-png.flaticon.com/512/1868/1868976.png"},
+    {nombre: "Paletas", precio: 10, img: "https://cdn-icons-png.flaticon.com/512/1375/1375146.png"},
+    {nombre: "Caramelos", precio: 12, img: "https://cdn-icons-png.flaticon.com/512/3184/3184791.png"}
+];
+
+function mostrar(id) {
+    document.querySelectorAll("section").forEach(s => s.style.display = "none");
+    document.getElementById(id).style.display = "block";
+    if (id === "catalogo") renderProductos();
+    if (id === "adminPanel") renderAdmin();
+}
+
+function renderProductos() {
+    const contenedor = document.getElementById("listaProductos");
+    contenedor.innerHTML = "";
+    productos.forEach(p => {
+        const div = document.createElement("div");
+        div.classList.add("producto");
+        div.innerHTML = `
+            <img src="${p.img}" alt="${p.nombre}">
+            <h3>${p.nombre}</h3>
+            <p>$${p.precio} MXN</p>
+            <button onclick="comprar('${p.nombre}', ${p.precio})">Agregar</button>
+        `;
+        contenedor.appendChild(div);
+    });
+}
+
+function comprar(nombre, precio) {
+    if (!usuarioLogeado) {
+        alert("Debes iniciar sesión para comprar.");
+        mostrar('login');
+        return;
+    }
+    carrito.push({nombre, precio});
+    actualizar();
+    alert(`${nombre} agregado al carrito.`);
+}
+
+function actualizar() {
+    const lista = document.getElementById("listaCarrito");
+    const totalEl = document.getElementById("total");
+    lista.innerHTML = "";
+    let total = 0;
+    carrito.forEach((item, i) => {
+        const li = document.createElement("li");
+        li.innerHTML = `${item.nombre} - $${item.precio} 
+        <button style="float:right;background:#ff7eb9;color:white;" onclick="eliminar(${i})">X</button>`;
+        lista.appendChild(li);
+        total += item.precio;
+    });
+    totalEl.textContent = total;
+}
+
+function eliminar(i) { carrito.splice(i, 1); actualizar(); }
+
+function pagar(e) {
+    e.preventDefault();
+    if (!usuarioLogeado) return alert("Inicia sesión para pagar.");
+    if (carrito.length === 0) return alert("Tu carrito está vacío.");
+    alert("Pago exitoso! Gracias por tu compra.");
+    carrito = [];
+    actualizar();
+    e.target.reset();
+}
+
+function login(e) {
+    e.preventDefault();
+    const u = document.getElementById("usuario").value;
+    const p = document.getElementById("clave").value;
+    const rol = document.getElementById("rol").value;
+
+    if ((u === "admin" && p === "1234" && rol === "admin") ||
+        (u === "cliente" && p === "1234" && rol === "usuario")) {
+        usuarioLogeado = {usuario: u, rol: rol};
+        document.getElementById("cerrarSesion").style.display = "inline-block";
+        document.getElementById("linkLogin").style.display = "none";
+        if (rol === "admin") document.getElementById("linkAdmin").style.display = "inline-block";
+        mostrar('catalogo');
+    } else alert("Usuario o contraseña incorrectos");
+}
+
+function logout() {
+    usuarioLogeado = null;
+    carrito = [];
+    actualizar();
+    document.getElementById("cerrarSesion").style.display = "none";
+    document.getElementById("linkLogin").style.display = "inline-block";
+    document.getElementById("linkAdmin").style.display = "none";
+    mostrar('inicio');
+}
+
+function agregarProducto(e) {
+    e.preventDefault();
+    if (!usuarioLogeado || usuarioLogeado.rol !== "admin") return alert("Solo el admin puede agregar productos.");
+    const nombre = document.getElementById("nombreProd").value;
+    const precio = parseFloat(document.getElementById("precioProd").value);
+    const img = document.getElementById("imgProd").value;
+    productos.push({nombre, precio, img});
+    renderAdmin();
+    renderProductos();
+    e.target.reset();
+}
+
+function renderAdmin() {
+    const lista = document.getElementById("listaAdmin");
+    lista.innerHTML = "";
+    productos.forEach((p, i) => {
+        const li = document.createElement("li");
+        li.innerHTML = `${p.nombre} - $${p.precio} 
+        <button style="float:right;background:#ff7eb9;color:white;" onclick="borrarProducto(${i})">Eliminar</button>`;
+        lista.appendChild(li);
+    });
+}
+
+function borrarProducto(i) {
+    productos.splice(i, 1);
+    renderAdmin();
+    renderProductos();
+}
+
+renderProductos();
+</script>
+</body>
+</html>
+
